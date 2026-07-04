@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>CRM - Task Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #eef2f7;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 20px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #ddd;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(180deg, #111827, #1f2937);
+            padding-top: 25px;
+            z-index: 1000;
+            transition: .4s;
+        }
+
+        .sidebar h3 {
+            color: #fff;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            color: #d1d5db;
+            text-decoration: none;
+            padding: 13px 25px;
+            transition: .3s;
+            margin: 5px 15px;
+            border-radius: 12px;
+        }
+
+        .sidebar a i {
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: linear-gradient(45deg, #2563eb, #4f46e5);
+            color: #fff;
+            transform: translateX(5px);
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 25px;
+            transition: .4s;
+        }
+
+        .top-header {
+            background: linear-gradient(90deg, #2563eb, #7c3aed);
+            padding: 25px;
+            border-radius: 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, .15);
+            animation: fadeDown .8s;
+        }
+
+        .top-header h2 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .top-header small {
+            opacity: .8;
+        }
+
+        .profile-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-box img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 3px solid white;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, .75);
+            backdrop-filter: blur(15px);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .08);
+            transition: .35s;
+            border: 1px solid rgba(255, 255, 255, .4);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, .15);
+        }
+
+        .search-area {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .search-area .form-control,
+        .search-area .form-select {
+            border-radius: 12px;
+            height: 48px;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(45deg, #2563eb, #4f46e5);
+            border: none;
+            color: white;
+            padding: 10px 22px;
+            border-radius: 12px;
+            transition: .3s;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, .35);
+            color: white;
+        }
+
+        .table {
+            margin: 0;
+        }
+
+        .table thead {
+            background: #f8fafc;
+        }
+
+        .table th {
+            font-weight: 600;
+            color: #374151;
+            padding: 16px;
+            white-space: nowrap;
+        }
+
+        .table td {
+            padding: 16px;
+            vertical-align: middle;
+        }
+
+        .table tbody tr {
+            transition: .3s;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .badge-status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .completed {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .pending {
+            background: #fef9c3;
+            color: #ca8a04;
+        }
+
+        .progressing {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .cancelled {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .priority {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .high {
+            background: #ef4444;
+            color: white;
+        }
+
+        .medium {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .low {
+            background: #10b981;
+            color: white;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 20px;
+        }
+
+        .progress-bar {
+            border-radius: 20px;
+        }
+
+        .action-btn {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 10px;
+            margin-right: 5px;
+            transition: .3s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .pagination .page-link {
+            border-radius: 10px;
+            margin: 0 4px;
+            border: none;
+            color: #4f46e5;
+        }
+
+        .pagination .active .page-link {
+            background: #4f46e5;
+        }
+
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            overflow: hidden;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(35px);
+            transition: 1s;
+        }
+
+        .fade-up.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media(max-width:992px) {
+            .sidebar {
+                left: -250px;
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .top-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+
+            .search-area {
+                flex-direction: column;
+            }
+        }
+
+        @media(max-width:768px) {
+            .table-responsive {
+                font-size: 14px;
+            }
+
+            .top-header h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <h3>CRM Panel</h3>
+        <a href="index.html"><i class="fa fa-home me-2"></i> Dashboard </a>
+        <a href="employee-list.html"> <i class="bi bi-people"></i> Employees </a>
+        <a href="task-list.html" class="active"><i class="bi bi-list-task"></i>Tasks</a>
+        <a href="create-task.html"> <i class="bi bi-plus-circle"></i> Create Task</a>
+        <a href="reports.html"> <i class="bi bi-bar-chart"></i>Reports</a>
+        <a href="setting.html"> <i class="bi bi-gear"></i> Settings</a>
+    </div>
+
+    <div class="main">
+        <div class="top-header">
+            <div>
+
+                <h2>Task Management</h2>
+                <small>Manage Employee Tasks Efficiently</small>
+            </div>
+
+            <div class="profile-box">
+                <img src="pic2.jfif">
+                <div>
+                    <h6 class="mb-0">Admin User</h6>
+                    <small>Project Manager</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card fade-up mb-4">
+            <div class="row g-3 align-items-center">
+                <div class="col-lg-4 col-md-6">
+                    <input type="text" class="form-control" placeholder="Search task...">
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <select class="form-select">
+                        <option>All Status</option>
+                        <option>Completed</option>
+                        <option>In Progress</option>
+                        <option>Pending</option>
+                        <option>Cancelled</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <select class="form-select">
+                        <option>All Priority</option>
+                        <option>High</option>
+                        <option>Medium</option>
+                        <option>Low</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-6 d-grid">
+                    <a href="create-task.html" class="btn btn-gradient">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        New Task
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="row g-4 mb-4 fade-up">
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card text-center">
+                    <i class="bi bi-list-task text-primary fs-1"></i>
+                    <h3 class="mt-3">248</h3>
+                    <p class="text-muted mb-0">Total Tasks</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card text-center">
+                    <i class="bi bi-check-circle-fill text-success fs-1"></i>
+                    <h3 class="mt-3">164</h3>
+                    <p class="text-muted mb-0">Completed</p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card text-center">
+                    <i class="bi bi-clock-history text-warning fs-1"></i>
+                    <h3 class="mt-3">58</h3>
+                    <p class="text-muted mb-0">Pending</p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card text-center">
+                    <i class="bi bi-hourglass-split text-danger fs-1"></i>
+                    <h3 class="mt-3">26</h3>
+                    <p class="text-muted mb-0">Overdue</p>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="glass-card fade-up">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+                <h4 class="fw-bold mb-2"> <i class="bi bi-list-check me-2"></i> Employee Tasks </h4>
+
+                <button class="btn btn-gradient"> <i class="bi bi-download me-2"></i>Export </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Employee</th>
+                            <th>Task</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Progress</th>
+                            <th>Deadline</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#1001</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="ahmad.jpg" class="avatar me-3">
+                                    <div>
+                                        <strong>Ali Khan</strong><br>
+                                        <small class="text-muted">
+                                            Frontend Developer
+                                        </small>
+                                    </div>
+                                </div>
+
+                            </td>
+                            <td>Create Dashboard UI</td>
+                            <td>
+                                <span class="priority high">High</span>
+                            </td>
+                            <td>
+                                <span class="badge-status progressing">
+                                    In Progress
+                                </span>
+                            </td>
+
+                            <td width="180">
+                                <div class="progress">
+                                    <div class="progress-bar bg-primary" style="width:75%"></div>
+                                </div>
+                                <small>75%</small>
+                            </td>
+                            <td>05 Jul 2026</td>
+                            <td>
+
+                                <button class="btn btn-primary action-btn" data-bs-toggle="modal"
+                                    data-bs-target="#viewModal">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+
+                                <button class="btn btn-warning action-btn">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+
+                                <button class="btn btn-danger action-btn">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#1002</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="pic5.jfif" class="avatar me-3">
+
+                                    <div>
+                                        <strong>Sarah Ahmed</strong><br>
+                                        <small class="text-muted"> UI Designer</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Design Landing Page</td>
+                            <td>
+                                <span class="priority medium"> Medium </span>
+                            </td>
+                            <td>
+                                <span class="badge-status completed"> Completed </span>
+                            </td>
+                            <td width="180">
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" style="width:100%"></div>
+                                </div>
+                                <small>100%</small>
+                            </td>
+                            <td>01 Jul 2026</td>
+                            <td>
+                                <button class="btn btn-primary action-btn" data-bs-toggle="modal"
+                                    data-bs-target="#viewModal">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-warning action-btn"> <i class="bi bi-pencil"></i> </button>
+                                <button class="btn btn-danger action-btn"> <i class="bi bi-trash"></i> </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#1003</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="pic6.jfif" class="avatar me-3">
+                                    <div>
+                                        <strong>Ahmed Raza</strong><br>
+                                        <small class="text-muted"> Backend Developer </small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>REST API Development</td>
+                            <td>
+                                <span class="priority high"> High</span>
+                            </td>
+                            <td>
+                                <span class="badge-status pending"> Pending </span>
+                            </td>
+                            <td width="180">
+                                <div class="progress">
+                                    <div class="progress-bar bg-warning" style="width:40%"></div>
+                                </div>
+                                <small>40%</small>
+                            </td>
+                            <td>08 Jul 2026</td>
+                            <td>
+                                <button class="btn btn-primary action-btn" data-bs-toggle="modal"
+                                    data-bs-target="#viewModal">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-warning action-btn"> <i class="bi bi-pencil"></i> </button>
+                                <button class="btn btn-danger action-btn"> <i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#1004</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="pic7.jfif" class="avatar me-3">
+                                    <div>
+                                        <strong>Fatima Noor</strong><br>
+                                        <small class="text-muted">QA Engineer</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Testing CRM Module</td>
+                            <td>
+                                <span class="priority low">Low</span>
+                            </td>
+                            <td>
+                                <span class="badge-status progressing"> In Progress </span>
+                            </td>
+                            <td width="180">
+                                <div class="progress">
+                                    <div class="progress-bar bg-info" style="width:60%"></div>
+                                </div>
+                                <small>60%</small>
+                            </td>
+                            <td>10 Jul 2026</td>
+                            <td>
+                                <button class="btn btn-primary action-btn" data-bs-toggle="modal"
+                                    data-bs-target="#viewModal">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-warning action-btn">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-danger action-btn">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#1005</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="pic8.jfif" class="avatar me-3">
+                                    <div>
+                                        <strong>Usman Ali</strong><br>
+                                        <small class="text-muted">Project Manager</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Client Meeting</td>
+                            <td>
+                                <span class="priority medium">Medium</span>
+                            </td>
+                            <td>
+                                <span class="badge-status completed">
+                                    Completed
+                                </span>
+                            </td>
+                            <td width="180">
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" style="width:100%"></div>
+                                </div>
+                                <small>100%</small>
+                            </td>
+                            <td>02 Jul 2026</td>
+                            <td>
+                                <button class="btn btn-primary action-btn" data-bs-toggle="modal"
+                                    data-bs-target="#viewModal">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-warning action-btn">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-danger action-btn">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <nav class="mt-4">
+                <ul class="pagination justify-content-end">
+                    <li class="page-item">
+                        <a class="page-link" href="#">Previous</a>
+                    </li>
+                    <li class="page-item active">
+                        <a class="page-link" href="#">1</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">2</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">3</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="modal fade" id="viewModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">
+                            Task Details
+                        </h5>
+                        <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold">Task Name</label>
+                                <p>Create Dashboard UI</p>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold">Assigned To</label>
+                                <p>Ali Khan</p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold">Priority</label>
+                                <p>
+                                    <span class="priority high">
+                                        High
+                                    </span>
+                                </p>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold">Status</label>
+                                <p>
+                                    <span class="badge-status progressing">
+                                        In Progress
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="fw-bold">
+                                    Description
+                                </label>
+                                <p>
+                                    Build a modern responsive CRM dashboard
+                                    using HTML, Bootstrap, CSS and JavaScript.
+                                </p>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="fw-bold">
+                                    Completion
+                                </label>
+
+                                <div class="progress">
+                                    <div class="progress-bar bg-primary" style="width:75%">
+                                        75%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                        <button class="btn btn-gradient">
+                            Update Task
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+
+            const menuBtn = document.getElementById("menuBtn");
+            const sidebar = document.getElementById("sidebar");
+            if (menuBtn) {
+                menuBtn.onclick = function () {
+                    sidebar.classList.toggle("show");
+                }
+            }
+
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("show");
+                    }
+                });
+            });
+            document.querySelectorAll(".fade-up").forEach(el => {
+                observer.observe(el);
+            });
+
+            const searchInput = document.querySelector("input[type='text']");
+            const rows = document.querySelectorAll("tbody tr");
+            searchInput.addEventListener("keyup", function () {
+                let value = this.value.toLowerCase();
+                rows.forEach(row => {
+                    row.style.display = row.innerText.toLowerCase().includes(value)
+                        ? ""
+                        : "none";
+                });
+            });
+        </script>
+
+</body>
+
+</html>

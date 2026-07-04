@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Scheduler | CRM Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        body {
+            background: #f4f7fc;
+            overflow-x: hidden;
+        }
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0f172a, #1e293b);
+            position: fixed;
+            left: 0;
+            top: 0;
+            color: #fff;
+            transition: .3s;
+            z-index: 999;
+        }
+        .logo {
+            padding: 22px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 255, 255, .1);
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 20px 12px;
+        }
+        .sidebar ul li {
+            margin-bottom: 8px;
+        }
+        .sidebar ul li a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 13px 18px;
+            border-radius: 10px;
+            transition: .3s;
+            font-size: 15px;
+        }
+        .sidebar ul li a i {
+            width: 25px;
+        }
+        .sidebar ul li a:hover,
+        .sidebar ul li a.active {
+            background: #2563eb;
+        }
+        .main {
+            margin-left: 250px;
+            transition: .3s;
+        }
+        .topbar {
+            background: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+        }
+        .topbar h3 {
+            margin: 0;
+            color: #1e293b;
+            font-weight: 700;
+        }
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .profile img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .notify {
+            position: relative;
+            font-size: 22px;
+            color: #555;
+            cursor: pointer;
+        }
+        .notify span {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: red;
+            color: white;
+            font-size: 11px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .content {
+            padding: 30px;
+        }
+        .banner {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: white;
+            border-radius: 18px;
+            padding: 35px;
+            margin-bottom: 30px;
+        }
+        .banner h2 {
+            font-weight: 700;
+        }
+        .banner p {
+            opacity: .9;
+            margin-top: 10px;
+        }
+        @media (max-width:768px){
+
+     .sidebar{
+        position:fixed;
+        left:-260px;
+        top:0;
+        width:250px;
+        height:100vh;
+        z-index:9999;
+        transition:.3s;
+    }
+
+
+    .sidebar.active{
+        left:0;
+    }
+
+    .main{
+        margin-left:0;
+        width:100%;
+        padding:15px;
+    }
+
+    .topbar{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:nowrap;
+    }
+
+    .search-box{
+        max-width:170px;
+        width:100%;
+    }
+
+    .table-responsive{
+        overflow-x:auto;
+    }
+}
+
+
+    </style>
+
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            CRM Dashboard
+        </div>
+        <ul>
+            <li>
+                <a href="index.html">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="employee-list.html">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Employees</span>
+                </a>
+            </li>
+            <li>
+                <a href="task-list.html">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Tasks</span>
+                </a>
+            </li>
+            <li>
+                <a href="meeting-scheduler.html" class="active">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Meetings</span>
+                </a>
+            </li>
+            <li>
+                <a href="calendar.html">
+                    <i class="fa-solid fa-calendar"></i>
+                    <span>Calendar</span>
+                </a>
+            </li>
+            <li>
+                <a href="reports.html">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>Reports</span>
+                </a>
+            </li>
+            <li>
+                <a href="setting.html">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </a>
+            </li>
+            <li>
+                <a href="logout.html">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="main">
+        <div class="topbar">
+            <button id="menuBtn" class="btn btn-primary d-lg-none">
+            <i class="fa-solid fa-bars"></i>  
+            </button>
+            <h3>Meeting Scheduler</h3>
+            <div class="profile">
+                <a href="notification.html" class="notify text-decoration-none text-dark">
+                <i class="fa-solid fa-bell"></i>
+                <span>5</span>
+                </a>
+                <img src="pic2.jfif" alt="User">
+                <div>
+                    <strong>Admin</strong><br>
+                    <small class="text-muted">CRM Manager</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="banner">
+                <h2>Meeting Scheduler</h2>
+                <p>
+                    Schedule meetings, invite team members,
+                    manage upcoming events and stay organized.
+                </p>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted">Today's Meetings</h6>
+                                    <h2 class="fw-bold text-primary">08</h2>
+                                </div>
+                                <div class="bg-primary text-white rounded-circle p-3">
+                                    <i class="fa-solid fa-calendar-day fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted">Completed</h6>
+                                    <h2 class="fw-bold text-success">15</h2>
+                                </div>
+                                <div class="bg-success text-white rounded-circle p-3">
+                                    <i class="fa-solid fa-circle-check fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted">Pending</h6>
+                                    <h2 class="fw-bold text-warning">05</h2>
+                                </div>
+                                <div class="bg-warning text-white rounded-circle p-3">
+                                    <i class="fa-solid fa-clock fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted">Participants</h6>
+                                    <h2 class="fw-bold text-danger">45</h2>
+                                </div>
+                                <div class="bg-danger text-white rounded-circle p-3">
+                                    <i class="fa-solid fa-users fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow rounded-4 mb-5">
+                <div class="card-header bg-primary text-white py-3 rounded-top-4">
+                    <h4 class="mb-0">
+                        <i class="fa-solid fa-calendar-plus me-2"></i>
+                        Schedule New Meeting
+                    </h4>
+                </div>
+
+                <div class="card-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Meeting Title</label>
+                                <input type="text" class="form-control" placeholder="Enter meeting title">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Participants</label>
+                                <input type="text" class="form-control" placeholder="Ali, Ahmed, Sara">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Meeting Date</label>
+                                <input type="date" class="form-control">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Meeting Time</label>
+                                <input type="time" class="form-control">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Location</label>
+                                <input type="text" class="form-control" placeholder="Conference Room A">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Priority</label>
+                                <select class="form-select">
+                                    <option>Low</option>
+                                    <option selected>Medium</option>
+                                    <option>High</option>
+                                    <option>Urgent</option>
+                                </select>
+
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <label class="form-label">
+                                    Meeting Description
+                                </label>
+                                <textarea rows="5" class="form-control"
+                                    placeholder="Enter meeting agenda..."></textarea>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <button type="reset" class="btn btn-outline-secondary px-4">
+                                Reset
+                            </button>
+                            <button type="submit" class="btn btn-primary px-4 ms-2">
+                                <i class="fa-solid fa-calendar-plus me-2"></i>
+                                Schedule Meeting
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow rounded-4 mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h4 class="mb-0">
+                                <i class="fa-solid fa-calendar-check text-primary me-2"></i>
+                                Upcoming Meetings
+                            </h4>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="card border-0 shadow-sm rounded-4 mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start flex-wrap">
+                                        <div>
+                                            <h5 class="fw-bold mb-1">
+                                                Project Kickoff Meeting
+                                            </h5>
+                                            <p class="text-muted mb-2">
+                                                Discuss project scope, timeline and responsibilities.
+                                            </p>
+                                            <span class="badge bg-primary">
+                                                <i class="fa-solid fa-calendar me-1"></i>
+                                                05 Jul 2026
+                                            </span>
+                                            <span class="badge bg-success ms-2">
+                                                <i class="fa-solid fa-clock me-1"></i>
+                                                10:00 AM
+                                            </span>
+                                            <span class="badge bg-info text-dark ms-2"> 6 Participants </span>
+                                        </div>
+
+                                        <div class="mt-3 mt-lg-0">
+                                            <button class="btn btn-success btn-sm me-2">
+                                                <i class="fa-solid fa-video"></i> Join
+                                            </button>
+                                            <button class="btn btn-warning btn-sm me-2">
+                                                <i class="fa-solid fa-pen"></i>
+                                            </button>
+                                            <button class="btn btn-danger btn-sm">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card border-0 shadow-sm rounded-4 mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start flex-wrap">
+                                        <div>
+                                            <h5 class="fw-bold mb-1"> Client Presentation</h5>
+                                            <p class="text-muted mb-2"> Present UI design and project progress. </p>
+                                            <span class="badge bg-primary">
+                                                <i class="fa-solid fa-calendar me-1"></i> 06 Jul 2026 </span>
+                                            <span class="badge bg-success ms-2"> 2:30 </span>
+                                            <span class="badge bg-warning text-dark ms-2"> High Priority </span>
+                                        </div>
+
+                                        <div class="mt-3 mt-lg-0">
+                                            <button class="btn btn-success btn-sm me-2"> Join </button>
+                                            <button class="btn btn-warning btn-sm me-2"> Edit</button>
+                                            <button class="btn btn-danger btn-sm"> Delete </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card border-0 shadow-sm rounded-4">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start flex-wrap">
+                                        <div>
+                                            <h5 class="fw-bold"> Weekly Team Standup </h5>
+                                            <p class="text-muted"> Weekly sprint review and planning session. </p>
+                                            <span class="badge bg-primary"> Every Monday </span>
+                                            <span class="badge bg-success ms-2"> 09:00 AM </span>
+                                            <span class="badge bg-secondary ms-2"> Online </span>
+                                        </div>
+
+                                        <div class="mt-3 mt-lg-0">
+                                            <button class="btn btn-success btn-sm me-2"> Join </button>
+                                            <button class="btn btn-warning btn-sm me-2"> Edit </button>
+                                            <button class="btn btn-danger btn-sm"> Delete </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow rounded-4">
+                        <div class="card-header bg-white py-3">
+                            <h4 class="mb-0">
+                                <i class="fa-solid fa-timeline text-primary me-2"></i>
+                                Today's Timeline
+                            </h4>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="border-start border-3 border-primary ps-3 mb-4">
+                                <h6 class="text-primary"> 09:00 AM </h6>
+                                <h5> Team Standup </h5>
+                                <p class="text-muted mb-0"> Daily discussion with development team. </p>
+                            </div>
+
+                            <div class="border-start border-3 border-success ps-3 mb-4">
+                                <h6 class="text-success"> 11:30 AM </h6>
+                                <h5> Client Meeting </h5>
+                                <p class="text-muted mb-0"> Requirement gathering and feedback session. </p>
+                            </div>
+
+                            <div class="border-start border-3 border-warning ps-3 mb-4">
+                                <h6 class="text-warning"> 02:00 PM </h6>
+                                <h5> Design Review </h5>
+                                <p class="text-muted mb-0"> Review UI with design department. </p>
+                            </div>
+
+                            <div class="border-start border-3 border-danger ps-3">
+                                <h6 class="text-danger"> 04:30 PM</h6>
+                                <h5> Project Wrap-up </h5>
+                                <p class="text-muted mb-0">Final updates and task assignments. </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow rounded-4 mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h4 class="mb-0">
+                                <i class="fa-solid fa-bell text-warning me-2"></i>
+                                Notifications
+                            </h4>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="d-flex mb-4">
+                                <div class="me-3">
+                                    <span class="badge bg-primary rounded-pill p-3">
+                                        <i class="fa-solid fa-calendar-plus"></i>
+                                    </span>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">New Meeting Scheduled</h6>
+                                    <small class="text-muted">
+                                        UI Design Review has been added for tomorrow at 11:00 AM.
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div class="d-flex mb-4">
+                                <div class="me-3">
+                                    <span class="badge bg-success rounded-pill p-3">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                    </span>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Meeting Completed</h6>
+                                    <small class="text-muted">
+                                        Client Discussion completed successfully.
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div class="d-flex mb-4">
+                                <div class="me-3">
+                                    <span class="badge bg-danger rounded-pill p-3">
+                                        <i class="fa-solid fa-clock"></i>
+                                    </span>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Reminder</h6>
+                                    <small class="text-muted">
+                                        Team Standup starts in 30 minutes.
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <div class="me-3">
+                                    <span class="badge bg-info rounded-pill p-3">
+                                        <i class="fa-solid fa-users"></i>
+                                    </span>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Participant Joined</h6>
+                                    <small class="text-muted">
+                                        Ahmed Ali joined the Project Kickoff Meeting.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow rounded-4 mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h4 class="mb-0">
+                                <i class="fa-solid fa-chart-line text-success me-2"></i>
+                                Recent Activity
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Meeting Created
+                                    <span class="text-success">Today</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Client Invitation Sent
+                                    <span class="text-primary">1 Hour Ago</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Team Standup Finished
+                                    <span class="text-warning">Yesterday</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    New Participant Added
+                                    <span class="text-info">2 Days Ago</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Weekly Report Generated
+                                    <span class="text-danger">3 Days Ago</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+         
+    const menuBtn = document.getElementById("menuBtn");
+    const sidebar = document.querySelector(".sidebar");
+    menuBtn.addEventListener("click", function () {
+        sidebar.classList.toggle("active");
+    });
+
+        const form = document.querySelector("form");
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            alert("Meeting Scheduled Successfully!");
+            form.reset();
+        });
+    </script>
+
+</body>
+
+</html>

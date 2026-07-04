@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee List</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            overflow-x: hidden;
+        }
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+        }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(180deg, #111827, #1f2937);
+            padding-top: 25px;
+            z-index: 1000;
+        }
+
+        .sidebar h3 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .sidebar .nav-link {
+            color: #d1d5db;
+            padding: 12px 20px;
+            margin: 6px 15px;
+            border-radius: 10px;
+            transition: .3s;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: #2563eb;
+            color: #fff;
+        }
+
+
+        @media(max-width:992px) {
+            .sidebar {
+                left: -250px;
+                transition: .3s;
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        .profile-link {
+            text-decoration: none;
+        }
+
+        .profile-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #0d6efd;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .profile-img:hover {
+            transform: scale(1.1);
+            border-color: #198754;
+        }
+
+        .topbar {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            padding: 30px;
+            border-radius: 20px;
+            color: #fff;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, .15);
+            animation: fadeDown .8s;
+        }
+
+        .page-header h2 {
+            font-weight: 700;
+        }
+
+        .page-header p {
+            margin-top: 8px;
+            opacity: .9;
+        }
+
+        .search-box {
+            background: #fff;
+            padding: 18px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, .08);
+            margin-bottom: 30px;
+            animation: fadeUp .8s;
+        }
+
+        .search-box input,
+        .search-box select {
+            height: 50px;
+            border-radius: 12px;
+        }
+
+        .employee-card {
+            background: #fff;
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: .35s;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+            animation: zoom .7s;
+        }
+
+        .employee-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(37, 99, 235, .25);
+        }
+
+        .employee-cover {
+            height: 80px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .employee-img {
+            width: 95px;
+            height: 95px;
+            border-radius: 50%;
+            border: 5px solid white;
+            margin-top: -48px;
+            object-fit: cover;
+        }
+
+        .employee-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .employee-role {
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .badge-status {
+            background: #22c55e;
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+        }
+
+        .badge-inactive {
+            background: #ef4444;
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+        }
+
+        .progress {
+            height: 10px;
+            border-radius: 20px;
+            background: #e5e7eb;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #2563eb, #60a5fa);
+        }
+
+        .card-btn {
+            border-radius: 10px;
+            transition: .3s;
+        }
+
+        .card-btn:hover {
+            transform: scale(1.05);
+        }
+
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes zoom {
+            from {
+                opacity: 0;
+                transform: scale(.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+        }
+
+        @media (max-width:768px) {
+
+            .sidebar {
+                position: fixed;
+                left: -260px;
+                top: 0;
+                width: 250px;
+                height: 100vh;
+                z-index: 9999;
+                transition: .3s;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 15px;
+            }
+
+            .topbar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: nowrap;
+            }
+        }
+
+        @media (max-width:992px) {
+
+            .sidebar {
+                left: -250px;
+                transition: .3s;
+                z-index: 9999;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .menu-btn {
+                display: flex;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <h3>CRM Panel</h3>
+        <a class="nav-link" href="index.html">
+            <i class="fa fa-home me-2"></i>
+            Dashboard
+        </a>
+        <a class="nav-link active" href="employee-list.html">
+            <i class="bi bi-people me-2"></i>
+            Employees
+        </a>
+        <a class="nav-link" href="task-list.html">
+            <i class="bi bi-list-check me-2"></i>
+            Tasks
+        </a>
+        <a class="nav-link" href="create-task.html">
+            <i class="bi bi-plus-circle me-2"></i>
+            Create Task
+        </a>
+        <a class="nav-link" href="reports.html">
+            <i class="bi bi-bar-chart me-2"></i>
+            Reports
+        </a>
+        <a class="nav-link" href="setting.html">
+            <i class="bi bi-gear me-2"></i>
+            Settings
+        </a>
+    </div>
+    <div class="main">
+        <div class="topbar d-flex justify-content-between align-items-center">
+            <button id="menuBtn" class="btn btn-primary d-lg-none">
+                <i class="bi bi-list"></i>
+            </button>
+            <h5 class="mb-0">Employee List</h5>
+
+            <div class="d-flex align-items-center">
+                <a href="notification.html" class="notify text-decoration-none text-dark"></a>
+                <i class="bi bi-bell fs-5 me-3"></i>
+                <a href="customer-profile.html" class="profile-link">
+                    <img src="pic2.jfif" alt="Profile" class="profile-img">
+                </a>
+            </div>
+        </div>
+        <div class="main-content">
+            <div class="container py-4">
+                <div class="page-header">
+                    <div class="d-lg-flex justify-content-between align-items-center">
+                        <div>
+
+                            <h2>
+                                <i class="bi bi-people-fill"></i>
+                                Employee Management
+                            </h2>
+                            <p>
+                                Manage your employees, monitor performance and assign tasks.
+                            </p>
+                        </div>
+
+                        <button class="btn btn-light btn-lg rounded-pill px-4">
+                            <i class="bi bi-person-plus-fill"></i>
+                            Add Employee
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <div class="row g-3">
+                        <div class="col-lg-5">
+                            <input type="text" class="form-control" placeholder="Search employee...">
+                        </div>
+
+                        <div class="col-lg-3">
+                            <select class="form-select">
+                                <option>All Departments</option>
+                                <option>Development</option>
+                                <option>Design</option>
+                                <option>Marketing</option>
+                                <option>HR</option>
+                            </select>
+
+                        </div>
+                        <div class="col-lg-2">
+                            <select class="form-select">
+                                <option>Status</option>
+                                <option>Active</option>
+                                <option>Inactive</option>
+                            </select>
+
+                        </div>
+
+                        <div class="col-lg-2 d-grid">
+                            <button class="btn btn-primary">
+                                <i class="bi bi-search"></i>
+                                Search
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-xl-4 col-md-6">
+                        <div class="card employee-card">
+                            <div class="employee-cover"></div>
+                            <div class="card-body text-center">
+                                <img src="pic8.jfif" class="employee-img">
+                                <h5 class="employee-name">
+                                    Ali Khan
+                                </h5>
+                                <p class="employee-role">
+                                    Senior Web Developer
+                                </p>
+                                <div class="info-box">
+                                    <i class="bi bi-envelope-fill text-primary"></i>
+                                    ali@gmail.com
+                                </div>
+                                <div class="info-box">
+                                    <i class="bi bi-telephone-fill text-success"></i>
+                                    +92 300 1234567
+                                </div>
+                                <div class="mb-2 d-flex justify-content-between">
+                                    <span>Performance</span>
+                                    <span>92%</span>
+                                </div>
+                                <div class="progress mb-3">
+                                    <div class="progress-bar" style="width:92%"></div>
+                                </div>
+                                <span class="badge badge-status">
+                                    Active
+                                </span>
+                                <div class="mt-4">
+                                    <a href="employee-profile.html" class="btn btn-primary card-btn">
+                                        <i class="bi bi-eye"></i>View</a>
+                                    <button class="btn btn-outline-primary card-btn">
+                                        <i class="bi bi-pencil"></i>
+                                        Edit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-4 col-md-6">
+                        <div class="card employee-card">
+                            <div class="employee-cover" style="background:linear-gradient(135deg,#9333ea,#7e22ce);">
+                            </div>
+                            <div class="card-body text-center">
+                                <img src="pic7.jfif" class="employee-img">
+                                <h5 class="employee-name">
+                                    Sara Ahmed
+                                </h5>
+                                <p class="employee-role">
+                                    UI/UX Designer
+                                </p>
+                                <div class="info-box">
+                                    <i class="bi bi-envelope-fill text-primary"></i>
+                                    sara@gmail.com
+                                </div>
+                                <div class="info-box">
+                                    <i class="bi bi-telephone-fill text-success"></i>
+                                    +92 321 2223344
+                                </div>
+                                <div class="mb-2 d-flex justify-content-between">
+                                    <span>Performance</span>
+                                    <span>84%</span>
+                                </div>
+                                <div class="progress mb-3">
+                                    <div class="progress-bar" style="width:84%"></div>
+                                </div>
+                                <span class="badge bg-warning">On Leave
+                                </span>
+                                <div class="mt-4">
+                                    <a href="employee-profile.html" class="btn btn-primary card-btn">
+                                        <i class="bi bi-eye"></i>View</a>
+                                    <button class="btn btn-outline-primary card-btn">
+                                        Edit
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-xl-4 col-md-6">
+                        <div class="card employee-card">
+                            <div class="employee-cover" style="background:linear-gradient(135deg,#06b6d4,#0891b2);">
+                            </div>
+                            <div class="card-body text-center">
+                                <img src="ahmad.jpg" class="employee-img">
+                                <h5 class="employee-name">
+                                    Ahmad Raza
+                                </h5>
+                                <p class="employee-role">
+                                    Frontend Developer
+                                </p>
+                                <div class="info-box">
+                                    <i class="bi bi-envelope-fill text-primary"></i>
+                                    ahmed@gmail.com
+                                </div>
+
+                                <div class="info-box">
+                                    <i class="bi bi-telephone-fill text-success"></i>
+                                    +92 333 4567890
+                                </div>
+
+                                <div class="mb-2 d-flex justify-content-between">
+                                    <span>Performance</span>
+                                    <span>76%</span>
+                                </div>
+                                <div class="progress mb-3">
+                                    <div class="progress-bar" style="width:76%"></div>
+                                </div>
+                                <span class="badge bg-info">
+                                    In Progress
+                                </span>
+                                <div class="mt-4">
+                                    <a href="employee-profile.html" class="btn btn-primary card-btn">
+                                        <i class="bi bi-eye"></i>View</a>
+                                    <button class="btn btn-outline-primary card-btn">
+                                        <i class="bi bi-pencil"></i>
+                                        Edit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-4 col-md-6">
+                        <div class="card employee-card">
+                            <div class="employee-cover" style="background:linear-gradient(135deg,#f97316,#ea580c);">
+                            </div>
+                            <div class="card-body text-center">
+                                <img src="pic2.jfif" class="employee-img">
+                                <h5 class="employee-name">
+                                    Fatima Noor
+                                </h5>
+                                <p class="employee-role">
+                                    HR Manager
+                                </p>
+                                <div class="info-box">
+                                    <i class="bi bi-envelope-fill text-primary"></i>
+                                    fatima@gmail.com
+                                </div>
+                                <div class="info-box">
+                                    <i class="bi bi-telephone-fill text-success"></i>
+                                    +92 345 5558877
+                                </div>
+                                <div class="mb-2 d-flex justify-content-between">
+                                    <span>Performance</span>
+                                    <span>95%</span>
+                                </div>
+                                <div class="progress mb-3">
+                                    <div class="progress-bar" style="width:95%"></div>
+                                </div>
+                                <span class="badge badge-status">
+                                    Active
+                                </span>
+                                <div class="mt-4">
+                                    <a href="employee-profile.html" class="btn btn-primary card-btn">
+                                        <i class="bi bi-eye"></i>View</a>
+                                    <button class="btn btn-outline-primary card-btn">
+                                        <i class="bi bi-pencil"></i>
+                                        Edit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-4 col-md-6">
+                        <div class="card employee-card">
+                            <div class="employee-cover" style="background:linear-gradient(135deg,#14b8a6,#0f766e);">
+                            </div>
+                            <div class="card-body text-center">
+                                <img src="pic6.jfif" class="employee-img">
+                                <h5 class="employee-name">
+                                    Usman Ali
+                                </h5>
+                                <p class="employee-role">
+                                    Backend Developer
+                                </p>
+                                <div class="info-box">
+                                    <i class="bi bi-envelope-fill text-primary"></i>
+                                    usman@gmail.com
+                                </div>
+                                <div class="info-box">
+                                    <i class="bi bi-telephone-fill text-success"></i>
+                                    +92 311 7776655
+                                </div>
+                                <div class="mb-2 d-flex justify-content-between">
+                                    <span>Performance</span>
+                                    <span>88%</span>
+                                </div>
+                                <div class="progress mb-3">
+                                    <div class="progress-bar" style="width:88%"></div>
+                                </div>
+                                <span class="badge bg-success">
+                                    Completed
+                                </span>
+                                <div class="mt-4">
+                                    <a href="employee-profile.html" class="btn btn-primary card-btn">
+                                        <i class="bi bi-eye"></i>View</a>
+                                    <button class="btn btn-outline-primary card-btn">
+                                        <i class="bi bi-pencil"></i>
+                                        Edit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-4 col-md-6">
+                        <div class="card employee-card">
+                            <div class="employee-cover" style="background:linear-gradient(135deg,#ec4899,#be185d);">
+                            </div>
+                            <div class="card-body text-center">
+                                <img src="pic7.jfif" class="employee-img">
+                                <h5 class="employee-name">
+                                    Hina Malik
+                                </h5>
+                                <p class="employee-role">
+                                    Digital Marketer
+                                </p>
+                                <div class="info-box">
+                                    <i class="bi bi-envelope-fill text-primary"></i>
+                                    hina@gmail.com
+                                </div>
+                                <div class="info-box">
+                                    <i class="bi bi-telephone-fill text-success"></i>
+                                    +92 300 9876543
+                                </div>
+                                <div class="mb-2 d-flex justify-content-between">
+                                    <span>Performance</span>
+                                    <span>81%</span>
+                                </div>
+                                <div class="progress mb-3">
+                                    <div class="progress-bar" style="width:81%"></div>
+                                </div>
+                                <span class="badge bg-danger">
+                                    Inactive
+                                </span>
+                                <div class="mt-4">
+                                    <a href="employee-profile.html" class="btn btn-primary card-btn">
+                                        <i class="bi bi-eye"></i>View</a>
+                                    <button class="btn btn-outline-primary card-btn">
+                                        <i class="bi bi-pencil"></i>
+                                        Edit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-12">
+                        <nav>
+                            <ul class="pagination justify-content-center">
+
+                                <li class="page-item disabled">
+                                    <a class="page-link" href="#">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </a>
+                                </li>
+
+                                <li class="page-item active">
+                                    <a class="page-link" href="#">1</a>
+                                </li>
+
+                                <li class="page-item">
+                                    <a class="page-link" href="#">2</a>
+                                </li>
+
+                                <li class="page-item">
+                                    <a class="page-link" href="#">3</a>
+                                </li>
+
+                                <li class="page-item">
+                                    <a class="page-link" href="#">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal fade" id="employeeModal" tabindex="-1">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content border-0 shadow-lg rounded-4">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title">
+                                <i class="bi bi-person-circle"></i>
+                                Employee Profile
+                            </h5>
+
+                            <button class="btn-close btn-close-white" data-bs-dismiss="modal">
+                            </button>
+
+                        </div>
+
+                        <div class="modal-body p-4">
+                            <div class="row align-items-center">
+                                <div class="col-md-4 text-center">
+                                    <img src="ahmad.jpg"
+                                        class="rounded-circle img-fluid border border-4 border-primary mb-3"
+                                        style="width:170px;height:170px;object-fit:cover;">
+                                    <h4>Ali Khan</h4>
+                                    <span class="badge bg-success">
+                                        Active
+                                    </span>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th>Email</th>
+                                            <td>ali@gmail.com</td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>Phone</th>
+                                            <td>+92 300 1234567</td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>Department</th>
+                                            <td>Development</td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>Designation</th>
+                                            <td>Senior Web Developer</td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>Experience</th>
+                                            <td>5 Years</td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>Completed Tasks</th>
+                                            <td>145</td>
+                                        </tr>
+
+                                    </table>
+
+                                    <label class="fw-bold mb-2">
+                                        Overall Performance
+                                    </label>
+
+                                    <div class="progress" style="height:12px;">
+
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated"
+                                            style="width:92%;">
+                                            92%
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" data-bs-dismiss="modal">
+                                Close
+                            </button>
+                            <button class="btn btn-primary">
+                                Edit Employee
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="text-center py-4 mt-5">
+                <p class="text-muted mb-0">
+                    © 2026 Employee Management System
+                </p>
+            </footer>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+            <script>
+                const menuBtn = document.getElementById("menuBtn");
+                const sidebar = document.querySelector(".sidebar");
+                menuBtn.addEventListener("click", function () {
+                    sidebar.classList.toggle("active");
+                });
+
+                document.querySelectorAll(".btn-primary").forEach(function (btn) {
+                    if (btn.innerText.trim() === "View") {
+                        btn.addEventListener("click", function () {
+                            var modal = new bootstrap.Modal(
+                                document.getElementById("employeeModal")
+                            );
+                            modal.show();
+                        });
+                    }
+                });
+
+                const searchInput = document.querySelector("input");
+                searchInput.addEventListener("keyup", function () {
+                    let value = this.value.toLowerCase();
+                    document.querySelectorAll(".employee-card").forEach(function (card) {
+                        let text = card.innerText.toLowerCase();
+                        if (text.includes(value)) {
+                            card.parentElement.style.display = "block";
+                        }
+                        else {
+                            card.parentElement.style.display = "none";
+                        }
+                    });
+                });
+
+                const cards = document.querySelectorAll(".employee-card");
+                cards.forEach((card, index) => {
+                    card.style.opacity = "0";
+                    card.style.transform = "translateY(40px)";
+                    setTimeout(() => {
+                        card.style.transition = ".6s";
+                        card.style.opacity = "1";
+                        card.style.transform = "translateY(0)";
+                    }, index * 150);
+                });
+            </script>
+
+</body>
+
+</html>

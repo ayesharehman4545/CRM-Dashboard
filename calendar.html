@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar | CRM Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: linear-gradient(180deg, #0f172a, #1e293b);
+            color: #fff;
+            z-index: 1000;
+            transition: .3s;
+        }
+
+        .logo {
+            padding: 22px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, .1);
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 20px 12px;
+        }
+
+        .sidebar ul li {
+            margin-bottom: 8px;
+        }
+
+        .sidebar ul li a {
+            display: block;
+            text-decoration: none;
+            color: #fff;
+            padding: 13px 18px;
+            border-radius: 10px;
+            transition: .3s;
+        }
+
+        .sidebar ul li a i {
+            width: 24px;
+        }
+
+        .sidebar ul li a:hover,
+        .sidebar ul li a.active {
+            background: #2563eb;
+        }
+
+        .main {
+            margin-left: 250px;
+            transition: .3s;
+        }
+
+        .topbar {
+            background: #fff;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+        }
+
+        .topbar h3 {
+            margin: 0;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+        }
+
+        .notification {
+            position: relative;
+            font-size: 22px;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .notification span {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: red;
+            color: #fff;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #menuBtn {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .banner {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #fff;
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .banner h2 {
+            font-weight: 700;
+        }
+
+        .calendar-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, .08);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header h4 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+        }
+
+        .day-name {
+            text-align: center;
+            font-weight: 700;
+            color: #64748b;
+            padding: 10px;
+        }
+
+        .day {
+            background: #f8fafc;
+            min-height: 90px;
+            border-radius: 15px;
+            padding: 10px;
+            transition: .3s;
+            cursor: pointer;
+            border: 1px solid #e5e7eb;
+        }
+
+        .day:hover {
+            background: #2563eb;
+            color: #fff;
+            transform: translateY(-3px);
+        }
+
+        .today {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .event {
+            margin-top: 8px;
+            background: #10b981;
+            color: #fff;
+            font-size: 12px;
+            padding: 3px 6px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        @media(max-width:576px) {
+
+            .topbar {
+                gap: 10px;
+            }
+
+            .topbar h3 {
+                font-size: 20px;
+            }
+
+            .profile img {
+                width: 35px;
+                height: 35px;
+            }
+
+            @media(max-width:768px) {
+                #menuBtn {
+                    display: flex;
+                }
+
+
+                .sidebar {
+                    position: fixed;
+                    left: -250px;
+                    top: 0;
+                    width: 250px;
+                    height: 100vh;
+                    z-index: 9999;
+                    transition: .3s;
+                }
+
+                .sidebar.active {
+                    left: 0;
+                }
+
+                .sidebar .nav-link {
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-start;
+                    gap: 12px;
+                    padding: 12px 15px;
+                }
+
+                .sidebar .nav-link span {
+                    display: inline !important;
+                }
+
+            }
+
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 15px;
+            }
+
+            .topbar h3 {
+                font-size: 22px;
+                margin: 0;
+            }
+
+            .profile {
+                gap: 8px;
+            }
+
+            .profile img {
+                width: 38px;
+                height: 38px;
+            }
+
+            .profile strong {
+                font-size: 14px;
+            }
+
+            .profile small {
+                display: none;
+            }
+
+            .calendar-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
+            margin-bottom: 20px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .profile small {
+            display: none;
+        }
+
+        .profile strong {
+            font-size: 14px;
+        }
+
+        .profile {
+            gap: 8px;
+        }
+
+        .notify {
+            font-size: 20px;
+            color: #333;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            CRM Pro
+        </div>
+        <ul>
+            <li>
+                <a href="index.html">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="employee-list.html">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Employees</span>
+                </a>
+            </li>
+            <li>
+                <a href="task-list.html">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Tasks</span>
+                </a>
+            </li>
+            <li>
+                <a href="meeting-schedular.html">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Meetings</span>
+                </a>
+            </li>
+            <li>
+                <a href="calendar.html" class="active">
+                    <i class="fa-solid fa-calendar"></i>
+                    <span>Calendar</span>
+                </a>
+            </li>
+            <li>
+                <a href="reports.html">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>Reports</span>
+                </a>
+            </li>
+            <li>
+                <a href="setting.html">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </a>
+            </li>
+            <li>
+                <a href="logout.html">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="main">
+        <div class="topbar">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-primary d-lg-none me-3" id="menuBtn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h3 class="mb-0">Calendar</h3>
+            </div>
+            <div class="profile">
+                <a href="notification.html" class="notify text-decoration-none text-dark">
+                    <i class="fa-solid fa-bell"></i>
+                </a>
+                <img src="pic2.jfif" alt="Admin">
+                <div class="ms-2">
+                    <strong>Admin</strong><br>
+                    <small class="text-muted">CRM Manager</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="banner">
+                <h2>Calendar</h2>
+                <p class="mb-0">
+                    Manage meetings, appointments and upcoming events from one place.
+                </p>
+            </div>
+
+
+            <div class="calendar-card mb-4">
+                <div class="calendar-header">
+                    <h4>
+                        <i class="fa-solid fa-calendar-days text-primary me-2"></i>
+                        July 2026
+                    </h4>
+                    <div>
+
+                        <button class="btn btn-outline-primary btn-sm me-2">
+                            <i class="fa-solid fa-angle-left"></i>
+                        </button>
+                        <button class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-angle-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="calendar-grid">
+                    <div class="day-name">Sun</div>
+                    <div class="day-name">Mon</div>
+                    <div class="day-name">Tue</div>
+                    <div class="day-name">Wed</div>
+                    <div class="day-name">Thu</div>
+                    <div class="day-name">Fri</div>
+                    <div class="day-name">Sat</div>
+
+                    <div class="day text-muted">28</div>
+                    <div class="day text-muted">29</div>
+                    <div class="day text-muted">30</div>
+
+                    <div class="day">
+                        <strong>1</strong>
+                    </div>
+                    <div class="day today">
+                        <strong>2</strong>
+                        <div class="event"> Team Meeting </div>
+                    </div>
+
+                    <div class="day">
+                        <strong>3</strong>
+                    </div>
+                    <div class="day">
+                        <strong>4</strong>
+                    </div>
+
+                    <div class="day">
+                        <strong>5</strong>
+                        <div class="event">Project</div>
+                    </div>
+                    <div class="day">
+                        <strong>6</strong>
+                    </div>
+                    <div class="day">
+                        <strong>7</strong>
+                        <div class="event">Client</div>
+                    </div>
+                    <div class="day">
+                        <strong>8</strong>
+                    </div>
+                    <div class="day">
+                        <strong>9</strong>
+                    </div>
+                    <div class="day">
+                        <strong>10</strong>
+                        <div class="event">Review</div>
+                    </div>
+                    <div class="day">
+                        <strong>11</strong>
+                    </div>
+
+                    <div class="day">
+                        <strong>12</strong>
+                    </div>
+                    <div class="day">
+                        <strong>13</strong>
+                    </div>
+                    <div class="day">
+                        <strong>14</strong>
+                    </div>
+                    <div class="day">
+                        <strong>15</strong>
+                        <div class="event">Sprint</div>
+                    </div>
+                    <div class="day">
+                        <strong>16</strong>
+                    </div>
+                    <div class="day">
+                        <strong>17</strong>
+                    </div>
+                    <div class="day">
+                        <strong>18</strong>
+                    </div>
+                    <div class="day">
+                        <strong>19</strong>
+                    </div>
+                    <div class="day">
+                        <strong>20</strong>
+                        <div class="event">Training</div>
+                    </div>
+                    <div class="day">
+                        <strong>21</strong>
+                    </div>
+                    <div class="day">
+                        <strong>22</strong>
+                    </div>
+                    <div class="day">
+                        <strong>23</strong>
+                    </div>
+                    <div class="day">
+                        <strong>24</strong>
+                    </div>
+                    <div class="day">
+                        <strong>25</strong>
+                    </div>
+                    <div class="day">
+                        <strong>26</strong>
+                    </div>
+                    <div class="day">
+                        <strong>27</strong>
+                    </div>
+                    <div class="day">
+                        <strong>28</strong>
+                    </div>
+                    <div class="day">
+                        <strong>29</strong>
+                    </div>
+                    <div class="day">
+                        <strong>30</strong>
+                        <div class="event">Workshop</div>
+                    </div>
+                    <div class="day">
+                        <strong>31</strong>
+                    </div>
+                    <div class="day text-muted">1</div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow rounded-4 mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h4 class="mb-0">
+                                <i class="fa-solid fa-calendar-check text-primary me-2"></i>
+                                Today's Events
+                            </h4>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="card border-0 shadow-sm rounded-4 mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between flex-wrap">
+                                        <div>
+                                            <h5 class="fw-bold"> Team Standup Meeting </h5>
+                                            <p class="text-muted mb-2"> Daily progress discussion with development team.
+                                            </p>
+                                            <span class="badge bg-primary"> 09:00 AM </span>
+                                            <span class="badge bg-success ms-2"> Conference Room A </span>
+                                        </div>
+                                        <button class="btn btn-primary mt-3 mt-lg-0">
+                                            Join Meeting
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card border-0 shadow-sm rounded-4 mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between flex-wrap">
+                                        <div>
+                                            <h5 class="fw-bold">Client Presentation </h5>
+                                            <p class="text-muted mb-2">
+                                                UI Design presentation for client approval.
+                                            </p>
+                                            <span class="badge bg-warning text-dark">
+                                                11:30 AM
+                                            </span>
+                                            <span class="badge bg-info text-dark ms-2">
+                                                Zoom Meeting
+                                            </span>
+                                        </div>
+                                        <button class="btn btn-success mt-3 mt-lg-0">
+                                            Open
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card border-0 shadow-sm rounded-4">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between flex-wrap">
+                                        <div>
+                                            <h5 class="fw-bold"> Project Review </h5>
+                                            <p class="text-muted mb-2">
+                                                Weekly review with project manager.
+                                            </p>
+                                            <span class="badge bg-danger">
+                                                03:00 PM
+                                            </span>
+                                            <span class="badge bg-secondary ms-2">
+                                                Meeting Room B
+                                            </span>
+                                        </div>
+                                        <button class="btn btn-outline-primary mt-3 mt-lg-0">
+                                            Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow rounded-4 mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0">
+                                <i class="fa-solid fa-calendar me-2 text-primary"></i>
+                                Mini Calendar
+                            </h5>
+                        </div>
+
+                        <div class="card-body text-center">
+                            <h2 class="text-primary fw-bold">2</h2>
+                            <h5>July 2026</h5>
+                            <p class="text-muted"> Thursday </p>
+                            <button class="btn btn-primary w-100"> Add Event</button>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow rounded-4">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0">
+                                <i class="fa-solid fa-clock text-success me-2"></i>
+                                Upcoming Meetings
+                            </h5>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="mb-4">
+                                <h6 class="fw-bold mb-1"> HR Interview </h6>
+                                <small class="text-muted">
+                                    03 Jul • 10:00 AM
+                                </small>
+                            </div>
+
+                            <div class="mb-4">
+                                <h6 class="fw-bold mb-1">
+                                    Sales Review
+                                </h6>
+                                <small class="text-muted">
+                                    05 Jul • 01:00 PM
+                                </small>
+                            </div>
+
+                            <div class="mb-4">
+                                <h6 class="fw-bold mb-1">
+                                    Client Call
+                                </h6>
+                                <small class="text-muted">
+                                    07 Jul • 11:30 AM
+                                </small>
+                            </div>
+
+                            <div>
+                                <h6 class="fw-bold mb-1"> Sprint Planning </h6>
+                                <small class="text-muted">
+                                    10 Jul • 09:30 AM
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow rounded-4 mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h4 class="mb-0">
+                                <i class="fa-solid fa-bell text-warning me-2"></i>
+                                Notifications
+                            </h4>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="d-flex mb-4">
+                                <div class="me-3">
+                                    <i class="fa-solid fa-circle text-primary fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Team Meeting Reminder</h6>
+                                    <small class="text-muted">
+                                        Team Standup starts in 15 minutes.
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div class="d-flex mb-4">
+                                <div class="me-3">
+                                    <i class="fa-solid fa-circle text-success fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">New Event Added</h6>
+                                    <small class="text-muted">
+                                        Sprint Planning has been scheduled.
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div class="d-flex">
+                                <div class="me-3">
+                                    <i class="fa-solid fa-circle text-danger fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Client Meeting Updated</h6>
+                                    <small class="text-muted">
+                                        Time changed to 2:30 PM.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow rounded-4 mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h4 class="mb-0">
+                                <i class="fa-solid fa-chart-line text-success me-2"></i>
+                                Recent Activity
+                            </h4>
+                        </div>
+
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Calendar Updated
+                                    <span class="badge bg-success">Today</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    New Meeting Added
+                                    <span class="badge bg-primary">1 Hour Ago</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Project Review Completed
+                                    <span class="badge bg-warning text-dark">Yesterday</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Client Event Scheduled
+                                    <span class="badge bg-info text-dark">2 Days Ago</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Monthly Calendar Synced
+                                    <span class="badge bg-danger">Last Week</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const menuBtn = document.getElementById("menuBtn");
+        const sidebar = document.querySelector(".sidebar");
+        menuBtn.addEventListener("click", function () {
+            sidebar.classList.toggle("active");
+        });
+
+        const days = document.querySelectorAll(".day");
+        days.forEach(day => {
+            day.addEventListener("click", () => {
+                alert("Event Details for Selected Date");
+            });
+        });
+
+        const addBtn = document.querySelector(".btn.btn-primary.w-100");
+        if (addBtn) {
+            addBtn.addEventListener("click", () => {
+                alert("Open Add Event Form");
+            });
+        }
+    </script>
+
+</body>
+
+</html>
